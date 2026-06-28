@@ -18,13 +18,17 @@ KNOWLEDGE_FOLDER = "knowledge/documents"
 # Retrieval
 # ----------------------------
 
+DOCUMENT_THRESHOLD = 0.65
+
+CHUNK_THRESHOLD = 0.60
+
 RETRIEVAL_METHOD = "embedding"
 
 # Available methods:
 # "chunk"
 # "line"
-# "embedding" (future)
-
+# "embedding"
+# "window"
 # ----------------------------
 # Line Retrieval
 # ----------------------------

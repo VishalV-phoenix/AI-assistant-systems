@@ -166,7 +166,14 @@ def create_embeddings(filename, text):
             f"{index + 1}/{len(chunks)}..."
         )
 
-        embedding = generate_embedding(chunk)
+        try:
+            embedding = generate_embedding(chunk)
+
+        except Exception as e:
+            print(
+                f"Failed to embed chunk {index + 1}: {e}"
+            )
+            continue
 
         vector_store["chunks"].append(
 

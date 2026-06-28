@@ -14,6 +14,8 @@ from llm.embedding_client import generate_embedding
 from knowledge.knowledge_manager import load_vector_store
 from utils.similarity import cosine_similarity
 from config.settings import TOP_K
+from config.settings import DOCUMENT_THRESHOLD
+from config.settings import CHUNK_THRESHOLD
 
 # ----------------------------
 # Find Relevant Document
@@ -39,6 +41,9 @@ def find_relevant_document(question, knowledge):
 
             best_score = score
             best_doc = doc
+
+    if best_score < DOCUMENT_THRESHOLD:
+        return None
 
     return best_doc
 
@@ -121,6 +126,9 @@ def retrieve_context(question, knowledge):
         doc,
         question
     )
+
+    if result["passage"] == "":
+        return None
 
     return {
         "filename": doc["filename"],
@@ -300,6 +308,23 @@ def retrieve_passage_embedding(doc, question):
 
     top_chunks = scored_chunks[:TOP_K]
 
+    top_chunks = [
+        chunk
+        for chunk in top_chunks
+        if chunk["score"] >= CHUNK_THRESHOLD
+    ]
+
+    if not top_chunks:
+
+        return {
+            "passage": "",
+            "debug": {
+                "method": "embedding",
+                "ranked_chunks": [],
+                "ordered_chunks": []
+            }
+        }
+
     ordered_chunks = sorted(
         top_chunks,
         key=lambda chunk: chunk["chunk_id"]
@@ -307,8 +332,7 @@ def retrieve_passage_embedding(doc, question):
 
     debug = {
         "method": "embedding",
-        "ranked_chunks": top_chunks,
-        "ordered_chunks": ordered_chunks
+        "top_chunks": ordered_chunks
     }
 
     passage = ""
